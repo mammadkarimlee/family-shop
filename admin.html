@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Shop Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .toast-enter {
+            animation: slideIn 0.3s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-enter {
+            animation: modalIn 0.2s ease-out forwards;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 font-sans h-screen overflow-hidden">
+
+    <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+    <div id="edit-modal"
+        class="hidden fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl w-96 transform modal-enter border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2"><i
+                    class="fas fa-edit text-blue-500"></i> Düzəliş Et</h3>
+            <input type="hidden" id="edit-id">
+            <div class="space-y-4">
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Ad</label><input type="text"
+                        id="edit-name"
+                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500"></div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Qiymət</label><input type="number"
+                        id="edit-price"
+                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500"></div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Kateqoriya</label><select id="edit-cat"
+                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500">
+                        <option value="kosmetika">Kosmetika</option>
+                        <option value="parfum">Parfüm</option>
+                        <option value="ev">Ev Təmizliyi</option>
+                        <option value="geyim">Geyim</option>
+                    </select></div>
+                <div><label class="text-xs font-bold text-gray-400 uppercase">Şəkil URL</label><input type="url"
+                        id="edit-img"
+                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500"></div>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="window.closeEditModal()"
+                    class="flex-1 py-3 rounded-xl border border-gray-200 font-bold">Ləğv</button>
+                <button onclick="window.saveEdit()"
+                    class="flex-1 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Yadda
+                    Saxla</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-container" class="absolute inset-0 z-50 bg-gray-100 flex items-center justify-center">
+        <div class="bg-white p-10 rounded-3xl shadow-2xl w-96 border border-gray-200 text-center">
+            <div
+                class="w-16 h-16 bg-pink-100 text-pink-600 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-6">
+                FS</div>
+            <h2 class="text-2xl font-bold mb-1 text-gray-900">Admin Panel</h2>
+            <form onsubmit="event.preventDefault(); window.checkAdminLogin();">
+                <input type="password" id="admin-pass" placeholder="Şifrə (12345)"
+                    class="w-full bg-gray-50 border p-4 rounded-xl mb-4 outline-none focus:border-pink-500 mt-6">
+                <button type="submit"
+                    class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition shadow-lg">Daxil
+                    ol</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-dashboard" class="hidden flex h-full">
+        <aside class="w-72 bg-white border-r border-gray-200 flex flex-col z-20">
+            <div class="p-8 border-b border-gray-100">
+                <h1 class="text-2xl font-black text-gray-900">Family<span class="text-pink-600">Shop</span></h1>
+            </div>
+            <nav class="flex-1 p-6 space-y-3">
+                <button onclick="window.switchTab('products')"
+                    class="w-full text-left px-5 py-4 rounded-xl hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold transition flex items-center gap-3"><i
+                        class="fas fa-box"></i> Məhsullar</button>
+                <button onclick="window.switchTab('orders')"
+                    class="w-full text-left px-5 py-4 rounded-xl hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold transition flex items-center gap-3"><i
+                        class="fas fa-shopping-cart"></i> Sifarişlər</button>
+                <button onclick="window.switchTab('discounts')"
+                    class="w-full text-left px-5 py-4 rounded-xl hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold transition flex items-center gap-3"><i
+                        class="fas fa-tags"></i> Kampaniyalar</button>
+            </nav>
+            <div class="p-6 border-t border-gray-100 space-y-3">
+                <a href="index.html" target="_blank"
+                    class="flex items-center justify-center gap-2 w-full bg-gray-900 text-white py-3 rounded-xl text-sm font-bold hover:bg-gray-800 transition">Vitrini
+                    Aç</a>
+                <button onclick="window.adminLogout()"
+                    class="flex items-center justify-center gap-2 w-full border border-red-200 text-red-500 py-3 rounded-xl text-sm font-bold hover:bg-red-50 transition"><i
+                        class="fas fa-sign-out-alt"></i> Çıxış</button>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto bg-gray-50 p-10">
+            <div id="tab-products" class="tab-content animate-fade-in">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Məhsullar</h2>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                        <input type="text" id="prod-name" placeholder="Ad"
+                            class="bg-gray-50 border p-3 rounded-xl outline-none focus:border-pink-500">
+                        <input type="number" id="prod-price" placeholder="Qiymət"
+                            class="bg-gray-50 border p-3 rounded-xl outline-none focus:border-pink-500">
+                        <select id="prod-cat" class="bg-gray-50 border p-3 rounded-xl outline-none">
+                            <option value="kosmetika">Kosmetika</option>
+                            <option value="parfum">Parfüm</option>
+                            <option value="ev">Ev</option>
+                            <option value="geyim">Geyim</option>
+                        </select>
+                        <input type="url" id="prod-img" placeholder="Şəkil URL"
+                            class="bg-gray-50 border p-3 rounded-xl outline-none focus:border-pink-500">
+                    </div>
+                    <button onclick="window.addProduct()"
+                        class="w-full bg-green-500 text-white py-4 rounded-xl font-bold hover:bg-green-600 transition">Əlavə
+                        Et</button>
+                </div>
+                <div id="admin-product-list"
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
+            </div>
+
+            <div id="tab-orders" class="tab-content hidden animate-fade-in">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Sifarişlər</h2>
+                <div
+                    class="bg-white px-6 py-4 rounded-2xl shadow-sm border border-pink-100 flex items-center gap-4 mb-6 w-fit">
+                    <div
+                        class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 text-xl">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-bold uppercase">Ümumi Satış</p>
+                        <p id="total-sales-display" class="text-2xl font-black text-gray-900">0.00 ₼</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                    <table class="min-w-full">
+                        <tbody id="orders-list" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tab-discounts" class="tab-content hidden animate-fade-in">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8">Kampaniyalar</h2>
+                <div class="bg-white p-10 rounded-3xl shadow-lg border border-pink-100 max-w-xl">
+                    <select id="discount-cat" class="w-full bg-gray-50 border p-4 rounded-xl mb-6 outline-none">
+                        <option value="kosmetika">Kosmetika</option>
+                        <option value="parfum">Parfüm</option>
+                        <option value="ev">Ev</option>
+                        <option value="geyim">Geyim</option>
+                    </select>
+                    <input type="number" id="discount-percent" placeholder="20"
+                        class="w-full bg-gray-50 border p-4 rounded-xl mb-8 outline-none">
+                    <button onclick="window.applyBulkDiscount()"
+                        class="w-full bg-gradient-to-r from-pink-600 to-purple-600 text-white py-4 rounded-xl font-bold hover:shadow-lg transition">Tətbiq
+                        Et</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script type="module" src="./app.js"></script>
+</body>
+
+</html>

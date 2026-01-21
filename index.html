@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .toast-enter {
+            animation: slideIn 0.4s forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <div id="toast-container" class="fixed top-24 right-5 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
+
+    <nav
+        class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-100 transition-all duration-300">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="window.location.reload()">
+                <div
+                    class="w-10 h-10 bg-gradient-to-tr from-pink-600 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                    FS</div>
+                <span class="text-xl font-bold text-gray-800">Family<span class="text-pink-600">Shop</span></span>
+            </div>
+            <button onclick="window.toggleCart()" class="relative p-3 hover:bg-pink-50 rounded-2xl transition group">
+                <i class="fas fa-shopping-bag text-2xl text-gray-700 group-hover:text-pink-600 transition-colors"></i>
+                <span id="cart-count"
+                    class="absolute top-1 right-1 bg-gradient-to-r from-pink-600 to-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md scale-0 transition-transform duration-300">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="pt-32 pb-10 px-4 text-center bg-white relative">
+        <div class="container mx-auto fade-in-up">
+            <h1 class="text-4xl md:text-6xl font-black text-gray-900 mb-4">Gözəllik Sənin <br><span
+                    class="text-pink-600">Haqqındır</span></h1>
+            <div class="glass p-2 rounded-2xl shadow-xl max-w-lg mx-auto flex items-center border border-gray-100 mt-8">
+                <i class="fas fa-search text-gray-400 ml-4"></i>
+                <input type="text" id="search-input" placeholder="Məhsul axtar..."
+                    class="w-full p-3 bg-transparent outline-none text-gray-700" oninput="window.filterProducts()">
+            </div>
+        </div>
+    </header>
+
+    <div class="sticky top-[70px] z-40 bg-gray-50/95 backdrop-blur-sm py-4 border-b border-gray-200/50">
+        <div class="container mx-auto px-4 overflow-x-auto hide-scroll flex gap-3 justify-center">
+            <button onclick="window.filterCategory('all')"
+                class="cat-btn active bg-gray-900 text-white px-6 py-2.5 rounded-2xl text-sm font-bold shadow-lg transform scale-105">Hamısı</button>
+            <button onclick="window.filterCategory('kosmetika')"
+                class="cat-btn bg-white text-gray-600 px-6 py-2.5 rounded-2xl text-sm font-bold shadow-sm border hover:border-pink-300 hover:text-pink-600">Kosmetika</button>
+            <button onclick="window.filterCategory('parfum')"
+                class="cat-btn bg-white text-gray-600 px-6 py-2.5 rounded-2xl text-sm font-bold shadow-sm border hover:border-pink-300 hover:text-pink-600">Parfüm</button>
+            <button onclick="window.filterCategory('ev')"
+                class="cat-btn bg-white text-gray-600 px-6 py-2.5 rounded-2xl text-sm font-bold shadow-sm border hover:border-pink-300 hover:text-pink-600">Ev</button>
+            <button onclick="window.filterCategory('geyim')"
+                class="cat-btn bg-white text-gray-600 px-6 py-2.5 rounded-2xl text-sm font-bold shadow-sm border hover:border-pink-300 hover:text-pink-600">Geyim</button>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-8 flex-1 min-h-[400px]">
+        <div id="loader" class="flex flex-col items-center justify-center py-20">
+            <div class="w-12 h-12 border-4 border-pink-100 border-t-pink-600 rounded-full animate-spin mb-4"></div>
+            <p class="text-gray-400 font-medium animate-pulse">Vitrininiz hazırlanır...</p>
+        </div>
+
+        <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 hidden"></div>
+
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+            <i class="fas fa-box-open text-5xl text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-gray-800">Məhsul tapılmadı</h3>
+        </div>
+    </main>
+
+    <div id="cart-modal"
+        class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden z-[60] transition-opacity duration-300 opacity-0">
+        <div id="cart-content"
+            class="absolute right-0 top-0 bg-white w-full max-w-md h-full flex flex-col shadow-2xl transform translate-x-full transition-transform duration-300">
+            <div class="p-6 border-b flex justify-between items-center bg-white/80 backdrop-blur-md">
+                <h2 class="text-xl font-bold">Səbətiniz</h2>
+                <button onclick="window.toggleCart()"
+                    class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-red-100 hover:text-red-500"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50"></div>
+            <div class="p-6 border-t bg-white shadow-2xl">
+                <div class="flex justify-between items-end mb-4"><span
+                        class="text-gray-500 font-medium">Cəmi</span><span id="cart-total"
+                        class="text-2xl font-black text-gray-900">0.00 ₼</span></div>
+                <input type="tel" id="customer-phone" placeholder="050 555 55 55"
+                    class="w-full bg-gray-50 border p-4 rounded-xl mb-3 outline-none focus:border-pink-500">
+                <button onclick="window.checkout()"
+                    class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:shadow-lg transition">Sifarişi
+                    Rəsmiləşdir</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+</body>
+
+</html>
