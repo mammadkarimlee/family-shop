@@ -47,145 +47,213 @@
     </style>
 </head>
 
-<body class="bg-gray-100 font-sans h-screen overflow-hidden">
+<body class="bg-gray-50 font-sans h-screen flex flex-col lg:flex-row overflow-hidden">
 
     <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
 
-    <div id="edit-modal"
-        class="hidden fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center backdrop-blur-sm">
-        <div class="bg-white p-8 rounded-3xl shadow-2xl w-96 transform modal-enter border border-gray-100">
-            <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2"><i
-                    class="fas fa-edit text-blue-500"></i> Düzəliş Et</h3>
-            <input type="hidden" id="edit-id">
-            <div class="space-y-4">
-                <div><label class="text-xs font-bold text-gray-400 uppercase">Ad</label><input type="text"
-                        id="edit-name"
-                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500"></div>
-                <div><label class="text-xs font-bold text-gray-400 uppercase">Qiymət</label><input type="number"
-                        id="edit-price"
-                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500"></div>
-                <div><label class="text-xs font-bold text-gray-400 uppercase">Kateqoriya</label><select id="edit-cat"
-                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500">
-                        <option value="kosmetika">Kosmetika</option>
-                        <option value="parfum">Parfüm</option>
-                        <option value="ev">Ev Təmizliyi</option>
-                        <option value="geyim">Geyim</option>
-                    </select></div>
-                <div><label class="text-xs font-bold text-gray-400 uppercase">Şəkil URL</label><input type="url"
-                        id="edit-img"
-                        class="w-full bg-gray-50 border p-3 rounded-xl outline-none focus:border-blue-500"></div>
+    <div id="whatsapp-modal"
+        class="hidden fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center backdrop-blur-sm p-4">
+        <div
+            class="bg-white p-6 rounded-3xl shadow-2xl w-full max-w-sm transform modal-enter border border-gray-100 text-center">
+            <div
+                class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fab fa-whatsapp"></i></div>
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Göndərən Şəxs</h3>
+            <input type="hidden" id="wa-phone"><input type="hidden" id="wa-items"><input type="hidden" id="wa-total">
+            <div class="space-y-3">
+                <button onclick="sendVia('esmira')"
+                    class="w-full flex items-center justify-between p-4 rounded-xl border hover:border-green-500 hover:bg-green-50 transition group">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+                            EK</div>
+                        <div class="text-left">
+                            <p class="font-bold text-sm">Esmira Kərimli</p>
+                            <p class="text-xs text-gray-400">055-348-59-85</p>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="sendVia('seide')"
+                    class="w-full flex items-center justify-between p-4 rounded-xl border hover:border-green-500 hover:bg-green-50 transition group">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+                            SƏ</div>
+                        <div class="text-left">
+                            <p class="font-bold text-sm">Səidə Əsədova</p>
+                            <p class="text-xs text-gray-400">050-704-09-67</p>
+                        </div>
+                    </div>
+                </button>
             </div>
-            <div class="flex gap-3 mt-6">
-                <button onclick="window.closeEditModal()"
-                    class="flex-1 py-3 rounded-xl border border-gray-200 font-bold">Ləğv</button>
-                <button onclick="window.saveEdit()"
-                    class="flex-1 py-3 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700">Yadda
-                    Saxla</button>
-            </div>
+            <button onclick="document.getElementById('whatsapp-modal').classList.add('hidden')"
+                class="mt-4 text-sm text-gray-400 underline">Ləğv et</button>
         </div>
     </div>
 
-    <div id="login-container" class="absolute inset-0 z-50 bg-gray-100 flex items-center justify-center">
-        <div class="bg-white p-10 rounded-3xl shadow-2xl w-96 border border-gray-200 text-center">
+    <div id="confirm-modal"
+        class="hidden fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-xs text-center">
+            <h3 class="text-lg font-bold mb-2">Təsdiqləyin</h3>
+            <p id="confirm-text" class="text-sm text-gray-500 mb-4"></p>
+            <div class="flex gap-2"><button onclick="window.closeConfirm()"
+                    class="flex-1 py-2 border rounded-xl">Ləğv</button><button id="confirm-yes-btn"
+                    class="flex-1 py-2 bg-red-600 text-white rounded-xl">Bəli</button></div>
+        </div>
+    </div>
+
+    <div id="edit-modal"
+        class="hidden fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white p-6 rounded-3xl shadow-2xl w-full max-w-sm transform modal-enter">
+            <h3 class="text-lg font-bold mb-4">Düzəliş Et</h3>
+            <input type="hidden" id="edit-id">
+            <div class="space-y-3">
+                <input type="text" id="edit-name" class="w-full border p-3 rounded-xl text-sm" placeholder="Ad">
+                <input type="number" id="edit-price" class="w-full border p-3 rounded-xl text-sm" placeholder="Qiymət">
+                <select id="edit-cat" class="w-full border p-3 rounded-xl text-sm">
+                    <option value="kosmetika">Kosmetika</option>
+                    <option value="parfum">Parfüm</option>
+                    <option value="ev">Ev</option>
+                    <option value="geyim">Geyim</option>
+                </select>
+                <input type="url" id="edit-img" class="w-full border p-3 rounded-xl text-sm" placeholder="Şəkil URL">
+            </div>
+            <div class="flex gap-2 mt-4"><button onclick="window.closeEditModal()"
+                    class="flex-1 py-3 border rounded-xl font-bold">Ləğv</button><button onclick="window.saveEdit()"
+                    class="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold">Yadda Saxla</button></div>
+        </div>
+    </div>
+
+    <div id="login-container" class="absolute inset-0 z-50 bg-gray-100 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm text-center">
             <div
                 class="w-16 h-16 bg-pink-100 text-pink-600 rounded-2xl flex items-center justify-center text-2xl font-bold mx-auto mb-6">
                 FS</div>
-            <h2 class="text-2xl font-bold mb-1 text-gray-900">Admin Panel</h2>
+            <h2 class="text-2xl font-bold mb-6">Admin Panel</h2>
             <form onsubmit="event.preventDefault(); window.checkAdminLogin();">
-                <input type="password" id="admin-pass" placeholder="Şifrə (12345)"
-                    class="w-full bg-gray-50 border p-4 rounded-xl mb-4 outline-none focus:border-pink-500 mt-6">
+                <input type="email" id="admin-email" placeholder="Email"
+                    class="w-full bg-gray-50 border p-4 rounded-xl mb-3 outline-none" required>
+                <input type="password" id="admin-pass" placeholder="Şifrə"
+                    class="w-full bg-gray-50 border p-4 rounded-xl mb-6 outline-none" required>
                 <button type="submit"
                     class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition shadow-lg">Daxil
-                    ol</button>
+                    Ol</button>
             </form>
         </div>
     </div>
 
-    <div id="admin-dashboard" class="hidden flex h-full">
-        <aside class="w-72 bg-white border-r border-gray-200 flex flex-col z-20">
-            <div class="p-8 border-b border-gray-100">
+    <div id="admin-dashboard" class="hidden flex-1 flex flex-col lg:flex-row h-full relative">
+
+        <div class="lg:hidden bg-white border-b p-4 flex justify-between items-center z-30">
+            <span class="font-bold text-lg text-gray-800">Family Shop Admin</span>
+            <button onclick="document.getElementById('sidebar').classList.remove('-translate-x-full')"
+                class="text-gray-600"><i class="fas fa-bars text-2xl"></i></button>
+        </div>
+
+        <div onclick="document.getElementById('sidebar').classList.add('-translate-x-full')"
+            class="fixed inset-0 bg-black/50 z-40 lg:hidden hidden" id="sidebar-overlay"></div>
+
+        <aside id="sidebar"
+            class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r transform -translate-x-full transition-transform duration-300 lg:translate-x-0 lg:static lg:block shadow-2xl lg:shadow-none">
+            <div class="p-6 border-b flex justify-between items-center">
                 <h1 class="text-2xl font-black text-gray-900">Family<span class="text-pink-600">Shop</span></h1>
+                <button onclick="document.getElementById('sidebar').classList.add('-translate-x-full')"
+                    class="lg:hidden text-gray-400"><i class="fas fa-times text-xl"></i></button>
             </div>
-            <nav class="flex-1 p-6 space-y-3">
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
                 <button onclick="window.switchTab('products')"
-                    class="w-full text-left px-5 py-4 rounded-xl hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold transition flex items-center gap-3"><i
+                    class="w-full text-left px-4 py-3 hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold rounded-xl transition flex items-center gap-3"><i
                         class="fas fa-box"></i> Məhsullar</button>
                 <button onclick="window.switchTab('orders')"
-                    class="w-full text-left px-5 py-4 rounded-xl hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold transition flex items-center gap-3"><i
+                    class="w-full text-left px-4 py-3 hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold rounded-xl transition flex items-center gap-3"><i
                         class="fas fa-shopping-cart"></i> Sifarişlər</button>
                 <button onclick="window.switchTab('discounts')"
-                    class="w-full text-left px-5 py-4 rounded-xl hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold transition flex items-center gap-3"><i
+                    class="w-full text-left px-4 py-3 hover:bg-pink-50 text-gray-600 hover:text-pink-600 font-bold rounded-xl transition flex items-center gap-3"><i
                         class="fas fa-tags"></i> Kampaniyalar</button>
             </nav>
-            <div class="p-6 border-t border-gray-100 space-y-3">
+            <div class="p-4 border-t mt-auto">
                 <a href="index.html" target="_blank"
-                    class="flex items-center justify-center gap-2 w-full bg-gray-900 text-white py-3 rounded-xl text-sm font-bold hover:bg-gray-800 transition">Vitrini
+                    class="flex items-center justify-center gap-2 w-full bg-gray-900 text-white py-3 rounded-xl text-sm font-bold mb-2">Vitrini
                     Aç</a>
                 <button onclick="window.adminLogout()"
-                    class="flex items-center justify-center gap-2 w-full border border-red-200 text-red-500 py-3 rounded-xl text-sm font-bold hover:bg-red-50 transition"><i
+                    class="flex items-center justify-center gap-2 w-full border border-red-200 text-red-500 py-3 rounded-xl text-sm font-bold"><i
                         class="fas fa-sign-out-alt"></i> Çıxış</button>
             </div>
         </aside>
 
-        <main class="flex-1 overflow-y-auto bg-gray-50 p-10">
+        <main class="flex-1 overflow-y-auto bg-gray-50 p-4 lg:p-10 w-full"
+            onclick="if(window.innerWidth < 1024) document.getElementById('sidebar').classList.add('-translate-x-full')">
+
             <div id="tab-products" class="tab-content animate-fade-in">
-                <h2 class="text-3xl font-bold text-gray-900 mb-8">Məhsullar</h2>
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mb-8">
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+                <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-6">Məhsullar</h2>
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 mb-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
                         <input type="text" id="prod-name" placeholder="Ad"
-                            class="bg-gray-50 border p-3 rounded-xl outline-none focus:border-pink-500">
+                            class="bg-gray-50 border p-3 rounded-xl outline-none">
                         <input type="number" id="prod-price" placeholder="Qiymət"
-                            class="bg-gray-50 border p-3 rounded-xl outline-none focus:border-pink-500">
+                            class="bg-gray-50 border p-3 rounded-xl outline-none">
                         <select id="prod-cat" class="bg-gray-50 border p-3 rounded-xl outline-none">
                             <option value="kosmetika">Kosmetika</option>
                             <option value="parfum">Parfüm</option>
                             <option value="ev">Ev</option>
                             <option value="geyim">Geyim</option>
                         </select>
-                        <input type="url" id="prod-img" placeholder="Şəkil URL"
-                            class="bg-gray-50 border p-3 rounded-xl outline-none focus:border-pink-500">
+                        <input type="url" id="prod-img" placeholder="URL"
+                            class="bg-gray-50 border p-3 rounded-xl outline-none">
                     </div>
                     <button onclick="window.addProduct()"
-                        class="w-full bg-green-500 text-white py-4 rounded-xl font-bold hover:bg-green-600 transition">Əlavə
-                        Et</button>
+                        class="w-full bg-green-500 text-white py-3 rounded-xl font-bold shadow-lg">Əlavə Et</button>
                 </div>
                 <div id="admin-product-list"
-                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
+                    class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
             </div>
 
             <div id="tab-orders" class="tab-content hidden animate-fade-in">
-                <h2 class="text-3xl font-bold text-gray-900 mb-8">Sifarişlər</h2>
-                <div
-                    class="bg-white px-6 py-4 rounded-2xl shadow-sm border border-pink-100 flex items-center gap-4 mb-6 w-fit">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
+                    <h2 class="text-2xl lg:text-3xl font-bold text-gray-900">Sifarişlər</h2>
                     <div
-                        class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 text-xl">
-                        <i class="fas fa-coins"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-400 font-bold uppercase">Ümumi Satış</p>
-                        <p id="total-sales-display" class="text-2xl font-black text-gray-900">0.00 ₼</p>
+                        class="bg-white px-4 py-3 rounded-xl shadow-sm border flex items-center gap-3 w-full lg:w-auto">
+                        <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center text-pink-600">
+                            <i class="fas fa-coins"></i></div>
+                        <div>
+                            <p class="text-xs text-gray-400 font-bold uppercase">Cəm</p>
+                            <p id="total-sales-display" class="text-xl font-black text-gray-900">0.00 ₼</p>
+                        </div>
                     </div>
                 </div>
                 <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-                    <table class="min-w-full">
-                        <tbody id="orders-list" class="divide-y divide-gray-100"></tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full whitespace-nowrap">
+                            <thead class="bg-gray-50 text-left text-xs font-bold text-gray-400 uppercase border-b">
+                                <tr>
+                                    <th class="px-6 py-4">Tarix</th>
+                                    <th class="px-6 py-4">Müştəri</th>
+                                    <th class="px-6 py-4 text-center">Məbləğ</th>
+                                    <th class="px-6 py-4 text-center">Ödəniş</th>
+                                    <th class="px-6 py-4 text-center">Əməliyyat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-list" class="divide-y divide-gray-100"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <div id="tab-discounts" class="tab-content hidden animate-fade-in">
-                <h2 class="text-3xl font-bold text-gray-900 mb-8">Kampaniyalar</h2>
-                <div class="bg-white p-10 rounded-3xl shadow-lg border border-pink-100 max-w-xl">
-                    <select id="discount-cat" class="w-full bg-gray-50 border p-4 rounded-xl mb-6 outline-none">
+                <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-6">Kampaniyalar</h2>
+                <div class="bg-white p-6 lg:p-10 rounded-3xl shadow-lg border border-pink-100 max-w-xl mx-auto lg:mx-0">
+                    <div class="bg-yellow-50 text-yellow-800 p-4 rounded-xl mb-6 text-sm"><i
+                            class="fas fa-info-circle mr-2"></i> Seçilmiş kateqoriyaya endirim tətbiq edin.</div>
+                    <select id="discount-cat" class="w-full bg-gray-50 border p-4 rounded-xl mb-4 outline-none">
                         <option value="kosmetika">Kosmetika</option>
                         <option value="parfum">Parfüm</option>
                         <option value="ev">Ev</option>
                         <option value="geyim">Geyim</option>
                     </select>
-                    <input type="number" id="discount-percent" placeholder="20"
-                        class="w-full bg-gray-50 border p-4 rounded-xl mb-8 outline-none">
+                    <input type="number" id="discount-percent" placeholder="Faiz (%)"
+                        class="w-full bg-gray-50 border p-4 rounded-xl mb-6 outline-none">
                     <button onclick="window.applyBulkDiscount()"
-                        class="w-full bg-gradient-to-r from-pink-600 to-purple-600 text-white py-4 rounded-xl font-bold hover:shadow-lg transition">Tətbiq
+                        class="w-full bg-gradient-to-r from-pink-600 to-purple-600 text-white py-4 rounded-xl font-bold shadow-lg">Tətbiq
                         Et</button>
                 </div>
             </div>
